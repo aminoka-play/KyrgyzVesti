@@ -7,7 +7,7 @@ The project is built with HTML, CSS and JavaScript and uses the free NewsData.io
 ## Project Links
 
 - **Live Website:** https://<your-login>.github.io/KyrgyzVesti/
-- **GitHub Repository:** https://github.com/<your-login>/KyrgyzVesti
+- **GitHub Repository:** <https://github.com/aminoka-play/KyrgyzVesti.git>
 - **Figma Design:** <https://www.figma.com/design/TckbObflpfBXou4rDIltJ3/%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C?node-id=0-1&t=KXc1u8J4N5YYj31I-1>
 - **Presentation:** <https://canva.link/bjc2qdj44v7unm5>
 
