@@ -6,7 +6,7 @@ The project is built with HTML, CSS and JavaScript and uses the free NewsData.io
 
 ## Project Links
 
-- **Live Website:** https://<your-login>.github.io/KyrgyzVesti/
+- **Live Website:** <https://aminoka-play.github.io/KyrgyzVesti/>
 - **GitHub Repository:** <https://github.com/aminoka-play/KyrgyzVesti.git>
 - **Figma Design:** <https://www.figma.com/design/TckbObflpfBXou4rDIltJ3/%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C?node-id=0-1&t=KXc1u8J4N5YYj31I-1>
 - **Presentation:** <https://canva.link/bjc2qdj44v7unm5>
@@ -17,7 +17,7 @@ The project is built with HTML, CSS and JavaScript and uses the free NewsData.io
 - **Lead story:** the main news item with a large picture.
 - **Country tabs:** Kyrgyzstan, Kazakhstan, Uzbekistan, Tajikistan, Turkmenistan or all of Central Asia.
 - **Categories:** Politics, Economy, Sport, Incidents, Culture.
-- **Period filter:** 24 hours, 3 days or a week.
+- **Period filter:** 24 hours, 3 days .
 - **Language:** Russian or English news.
 - **Local media only:** a checkbox (on by default). When it is on, only websites from the selected country are shown; when it is off, news about the country from any website is shown.
 - **Sources panel:** shows which websites published the most news and filters by one of them.
@@ -60,7 +60,7 @@ Without a key the site still works through the backup GDELT API, but GDELT is sl
 ### 3. Run the website
 
 ```bash
-git clone https://github.com/<your-login>/KyrgyzVesti.git
+git clone https://aminoka-play.github.io/KyrgyzVesti/
 cd KyrgyzVesti
 ```
 
