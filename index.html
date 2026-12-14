@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кыргыз Вести - новости Кыргызстана и Центральной Азии</title>
+  <meta name="description" content="Лента новостей Кыргызстана и Центральной Азии из открытых источников">
+  <link rel="icon" type="image/png" href="logokg.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Верхняя полоска -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <span id="today"></span>
+      <span class="topbar__right">
+        <span class="ui-lang" id="uiLang" aria-label="Язык интерфейса">
+          <button type="button" data-ui="ru">РУС</button>
+          <button type="button" data-ui="ky">КЫР</button>
+        </span>
+        <button class="link-btn" id="themeBtn" type="button"></button>
+      </span>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header class="masthead">
+    <div class="container masthead__inner">
+      <a class="brand" href="#" id="brand">
+        <img src="logokg.png" alt="Логотип" class="brand__logo">
+        <span>
+          <span class="brand__name">Кыргыз <b>Вести</b></span>
+          <span class="brand__tag" data-i18n="brandTag"></span>
+        </span>
+      </a>
+      <form class="search" id="searchForm">
+        <input type="search" id="searchInput" data-i18n-ph="searchPh" aria-label="Поиск">
+        <button type="submit" data-i18n="searchBtn"></button>
+      </form>
+    </div>
+  </header>
+
+  <!-- Бегущая строка -->
+  <div class="ticker" aria-label="Срочные новости">
+    <span class="ticker__label" data-i18n="urgent"></span>
+    <div class="ticker__window"><div class="ticker__track" id="ticker"></div></div>
+  </div>
+
+  <!-- Страны -->
+  <nav class="countries" aria-label="Страна">
+    <div class="container countries__inner" id="countries"></div>
+  </nav>
+
+  <!-- Фильтры -->
+  <section class="filters">
+    <div class="container filters__inner">
+      <div class="chips" id="categories"></div>
+      <div class="controls">
+        <label><span data-i18n="period"></span>
+          <select id="periodSelect">
+            <option value="24h" data-i18n="p24h"></option>
+            <option value="3d" data-i18n="p3d" selected></option>
+            <option value="7d" data-i18n="p7d"></option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="localOnly"> <span data-i18n="local"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <p class="ky-notice" id="kyNotice" hidden></p>
+
+  <main class="container layout">
+    <div class="content">
+      <section id="lead"></section>
+
+      <div class="section-head">
+        <h2 id="feedTitle"></h2>
+        <span id="feedCount"></span>
+      </div>
+      <div id="list"></div>
+      <p class="message" id="message" hidden></p>
+      <button class="more" id="moreBtn" type="button" data-i18n="more" hidden></button>
+      <p class="note" id="note"></p>
+    </div>
+
+    <aside class="side">
+      <section class="box">
+        <h3 data-i18n="sources"></h3>
+        <ul class="sources" id="sources"></ul>
+      </section>
+      <section class="box">
+        <h3><span data-i18n="later"></span> <span class="count" id="savedCount">0</span></h3>
+        <ul class="saved" id="saved"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="container" id="footer"></div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
