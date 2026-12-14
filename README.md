@@ -6,10 +6,10 @@ The project is built with plain HTML, CSS and JavaScript (no frameworks) and use
 
 ## Project Links
 
-**Live Website: <https://aminoka-play.github.io/KyrgyzVesti/>
-**GitHub Repository: <https://github.com/aminoka-play/KyrgyzVesti.git>
-**Figma Design: <https://www.figma.com/design/TckbObflpfBXou4rDIltJ3/%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C?node-id=0-1&t=KXc1u8J4N5YYj31I-1>
-**Presentation: <https://canva.link/bjc2qdj44v7unm5>
+-Live Website: <https://aminoka-play.github.io/KyrgyzVesti/>
+-GitHub Repository: <https://github.com/aminoka-play/KyrgyzVesti.git>
+-Figma Design: <https://www.figma.com/design/TckbObflpfBXou4rDIltJ3/%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C?node-id=0-1&t=KXc1u8J4N5YYj31I-1>
+-Presentation: <https://canva.link/bjc2qdj44v7unm5>
 
 ## Features
 
