@@ -11,7 +11,9 @@ const NEWSDATA_URL = "https://newsdata.io/api/1/latest";
 const GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc";
 const PAGE_SIZE = 15;
 const CACHE_MINUTES = 30;
-const PAGES_TO_LOAD = 3;                          // 3 страницы по 10 новостей = 3 запроса
+const PAGES_TO_LOAD = 3;                          // одна страна: 3 страницы по 10 новостей = 3 запроса
+const PAGES_PER_COUNTRY_ALL = 1;                  // «вся Азия»: по 1 странице на каждую из 5 стран = 5 запросов
+const FIVE = ["kg", "kz", "uz", "tj", "tm"];
 
 // Страны: code — для NewsData, name — как страна записана в ответе NewsData, media — для GDELT,
 // query — слова для поиска, когда галочка «только местные СМИ» снята
@@ -21,8 +23,7 @@ const COUNTRIES = {
   uz:  { code: "uz", name: "uzbekistan",   media: "uzbekistan",   query: "Узбекистан OR Uzbekistan OR Ташкент" },
   tj:  { code: "tj", name: "tajikistan",   media: "tajikistan",   query: "Таджикистан OR Tajikistan OR Душанбе" },
   tm:  { code: "tm", name: "turkmenistan", media: "turkmenistan", query: "Туркменистан OR Turkmenistan OR Ашхабад" },
-  all: { code: "kg,kz,uz,tj,tm", name: "", media: "",
-         query: "Центральная Азия OR Кыргызстан OR Казахстан OR Узбекистан OR Таджикистан OR Туркменистан" },
+  all: { code: "kg,kz,uz,tj,tm", name: "", media: "", query: "" },   // «Вся Центральная Азия» = склейка пяти стран, своего запроса нет
 };
 
 // Рубрики: category — как в NewsData, words — запасной поиск по заголовку (для GDELT)
@@ -40,7 +41,7 @@ const I18N = {
   ru: {
     brandTag: "Новости Кыргызстана и Центральной Азии", searchPh: "Поиск по загруженным новостям…", searchBtn: "Найти",
     urgent: "Срочно", night: "Ночной режим", day: "Дневной режим",
-    period: "Период", p24h: "24 часа", p3d: "3 дня", p7d: "Неделя",
+    period: "Период", p24h: "24 часа", p3d: "2 дня",
     local: "Только местные СМИ",
     kyNotice: "Перевод новостей на кыргызский язык — платная функция (нужен платный API перевода). Это студенческий проект на бесплатном API, поэтому заголовки остаются на русском, а на кыргызский переведён только интерфейс сайта.",
     c_kg: "Кыргызстан", c_kz: "Казахстан", c_uz: "Узбекистан", c_tj: "Таджикистан", c_tm: "Туркменистан", c_all: "Вся Центральная Азия",
@@ -64,7 +65,7 @@ const I18N = {
   ky: {
     brandTag: "Кыргызстан жана Борбор Азиянын жаңылыктары", searchPh: "Жүктөлгөн жаңылыктардан издөө…", searchBtn: "Издөө",
     urgent: "Шашылыш", night: "Түнкү режим", day: "Күндүзгү режим",
-    period: "Мезгил", p24h: "24 саат", p3d: "3 күн", p7d: "Апта",
+    period: "Мезгил", p24h: "24 саат", p3d: "2 күн",
     local: "Жергиликтүү басма сөз гана",
     kyNotice: "Жаңылыктарды кыргыз тилине которуу — акы төлөнүүчү функция (которуу үчүн акы төлөнүүчү API керек). Бул акысыз API колдонгон студенттик долбоор, ошондуктан аталыштар орус тилинде калат, ал эми сайттын интерфейси гана кыргызчага которулган.",
     c_kg: "Кыргызстан", c_kz: "Казакстан", c_uz: "Өзбекстан", c_tj: "Тажикстан", c_tm: "Түркмөнстан", c_all: "Бүткүл Борбор Азия",
@@ -153,18 +154,20 @@ async function getJson(url) {
 }
 
 // ----- NewsData.io (основной API) -----
-async function fromNewsData() {
-  const country = COUNTRIES[state.country];
+async function fromNewsData(key, pages) {
+  const country = COUNTRIES[key];
   const found = [];
   let page = "";
 
-  for (let i = 0; i < PAGES_TO_LOAD; i++) {
+  for (let i = 0; i < pages; i++) {
     const params = new URLSearchParams({
       apikey: NEWSDATA_KEY,
       language: "ru",                                           // только русский
       q: country.query,                                         // новости ПРО эту страну (иначе попадает и «мировая» повестка)
     });
-    if (state.localOnly) params.set("country", country.code);   // и только из СМИ этой страны
+    // СМИ только из Центральной Азии (иначе в ленту попадают российские и мировые издания);
+    // с галочкой «только местные СМИ» — из СМИ именно выбранной страны
+    params.set("country", state.localOnly ? country.code : COUNTRIES.all.code);
     if (page) params.set("page", page);
 
     const json = await getJson(NEWSDATA_URL + "?" + params);
@@ -198,7 +201,8 @@ async function fromGdelt() {
   lastGdelt = Date.now();
 
   const country = COUNTRIES[state.country];
-  let query = "(" + country.query + ") sourcelang:russian";
+  const words = state.country === "all" ? FIVE.map(k => COUNTRIES[k].query).join(" OR ") : country.query;
+  let query = "(" + words + ") sourcelang:russian";
   if (state.localOnly) {
     const media = state.country === "all"
       ? Object.values(COUNTRIES).map(c => c.media).filter(Boolean) : [country.media];
@@ -219,10 +223,15 @@ async function fromGdelt() {
 }
 
 // ----- Загрузка: кэш -> NewsData -> GDELT -----
-const cacheKey = () => "kgCache2:" + state.country + ":" + (state.localOnly ? "local" : "any");
-function readCache() {
-  try { return JSON.parse(localStorage.getItem(cacheKey()) || "null"); } catch (e) { return null; }
+// Кэш хранится отдельно для каждой страны. «Вся Азия» берёт пять стран и склеивает их.
+const cacheKeyFor = (key, multi) => "kgCache3:" + (multi ? "all-" : "") + key + ":" + (state.localOnly ? "local" : "any");
+function readCacheFor(key, multi) {
+  try { return JSON.parse(localStorage.getItem(cacheKeyFor(key, multi)) || "null"); } catch (e) { return null; }
 }
+const tidy = list => {                                  // убрать повторы и отсортировать по времени
+  const seen = new Set();
+  return list.filter(a => a.title && a.url && !seen.has(a.title) && seen.add(a.title)).sort((a, b) => b.date - a.date);
+};
 
 async function loadNews(force) {
   const id = ++requestId;
@@ -231,9 +240,16 @@ async function loadNews(force) {
   lastError = null;
   stale = false;
 
-  const cached = readCache();
-  if (cached && !force && Date.now() - cached.time < CACHE_MINUTES * 60000) {
-    articles = cached.data; loadedAt = cached.time; usedApi = cached.used;
+  const multi = state.country === "all";
+  const keys = multi ? FIVE : [state.country];
+  const pages = multi ? PAGES_PER_COUNTRY_ALL : PAGES_TO_LOAD;
+
+  // всё свежее есть в кэше — запросов не делаем
+  const caches = keys.map(k => readCacheFor(k, multi));
+  const fresh = caches.every(c => c && Date.now() - c.time < CACHE_MINUTES * 60000);
+  if (fresh && !force) {
+    articles = tidy([].concat(...caches.map(c => c.data)));
+    loadedAt = Math.min(...caches.map(c => c.time)); usedApi = caches[0].used;
     return render();
   }
 
@@ -243,29 +259,41 @@ async function loadNews(force) {
   $("note").textContent = "";
 
   const errors = [];
-  let data = [], used = "", rateLimited = false;
+  let all = [], used = "", rateLimited = false, usedStale = false, times = [];
 
-  if (NEWSDATA_KEY.startsWith("ВСТАВЬТЕ")) {
-    errors.push(t("errNoKey"));
-  } else {
-    try { data = await fromNewsData(); used = "NewsData.io"; }
-    catch (e) { errors.push("NewsData: " + e.message); rateLimited = !!e.rate; }
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i], cached = caches[i];
+    if (cached && !force && Date.now() - cached.time < CACHE_MINUTES * 60000) {   // эта страна свежая в кэше
+      all = all.concat(cached.data); used = used || cached.used; times.push(cached.time);
+      continue;
+    }
+    let data = [], got = "";
+    if (!rateLimited) {
+      if (NEWSDATA_KEY.startsWith("ВСТАВЬТЕ")) {
+        if (!errors.includes(t("errNoKey"))) errors.push(t("errNoKey"));
+      } else {
+        try { data = await fromNewsData(key, pages); got = "NewsData.io"; }
+        catch (e) { errors.push("NewsData: " + e.message); rateLimited = !!e.rate; }
+      }
+      if (id !== requestId) return;
+    }
+    if (data.length) {
+      all = all.concat(data); used = used || got; times.push(Date.now());
+      try { localStorage.setItem(cacheKeyFor(key, multi), JSON.stringify({ time: Date.now(), data, used: got })); } catch (e) {}
+    } else if (cached) {                                // лимит или сбой — берём старое
+      all = all.concat(cached.data); used = used || cached.used; times.push(cached.time); usedStale = true;
+    }
   }
-  if (id !== requestId) return;
 
-  if (!data.length && !rateLimited) {                  // запасной вариант (при лимите он не поможет)
-    try { data = await fromGdelt(); used = "GDELT"; }
+  // запасной вариант GDELT — только если вообще ничего нет и причина не лимит
+  if (!all.length && !rateLimited) {
+    try { all = await fromGdelt(); used = "GDELT"; times.push(Date.now()); }
     catch (e) { errors.push("GDELT: " + e.message); }
     if (id !== requestId) return;
   }
 
-  if (data.length) {
-    const seen = new Set();
-    data = data.filter(a => a.title && a.url && !seen.has(a.title) && seen.add(a.title)).sort((a, b) => b.date - a.date);
-    articles = data; loadedAt = Date.now(); usedApi = used;
-    try { localStorage.setItem(cacheKey(), JSON.stringify({ time: loadedAt, data, used })); } catch (e) {}
-  } else if (cached) {                                  // лимит или сбой — показываем старое
-    articles = cached.data; loadedAt = cached.time; usedApi = cached.used; stale = true;
+  if (all.length) {
+    articles = tidy(all); loadedAt = Math.min(...times); usedApi = used; stale = usedStale;
   } else {
     lastError = rateLimited ? t("errRate") : errors.join(" · ");
   }
@@ -274,10 +302,11 @@ async function loadNews(force) {
 
 // ----- Фильтры по уже загруженным новостям (без запросов к серверу) -----
 function visibleArticles() {
-  const hours = { "24h": 24, "3d": 72, "7d": 168 }[state.period];
+  const hours = { "24h": 24, "3d": 48 }[state.period];
   const cat = CATEGORIES[state.category];
   const words = cat.words ? new RegExp(cat.words, "i") : null;
-  const wanted = state.country === "all" ? Object.values(COUNTRIES).map(c => c.name).filter(Boolean) : [COUNTRIES[state.country].name];
+  const asia = Object.values(COUNTRIES).map(c => c.name).filter(Boolean);       // пять стран региона
+  const wanted = state.localOnly && state.country !== "all" ? [COUNTRIES[state.country].name] : asia;
   const q = state.search.toLowerCase();
 
   return articles.filter(a => {
@@ -285,7 +314,7 @@ function visibleArticles() {
     if (cat.category) {                                  // у NewsData есть рубрики, у GDELT — ищем по словам
       if (a.categories.length ? !a.categories.includes(cat.category) : !words.test(a.title)) return false;
     }
-    if (state.localOnly && a.countries.length && !a.countries.some(c => wanted.includes(c))) return false;
+    if (a.countries.length && !a.countries.some(c => wanted.includes(c))) return false;   // убираем СМИ других стран
     if (q && !a.title.toLowerCase().includes(q)) return false;
     if (state.source && a.domain !== state.source) return false;
     return true;
@@ -304,8 +333,8 @@ function showMessage(text, retry, loading, reset) {
 }
 
 function resetFilters() {
-  state.category = ""; state.period = "7d"; state.search = ""; state.source = "";
-  $("periodSelect").value = "7d"; $("searchInput").value = "";
+  state.category = ""; state.period = "3d"; state.search = ""; state.source = "";
+  $("periodSelect").value = "3d"; $("searchInput").value = "";
   renderFilters(); render();
 }
 
