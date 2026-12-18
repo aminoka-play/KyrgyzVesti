@@ -49,7 +49,8 @@ button { cursor: pointer; }
 .ticker__label { background: var(--yellow); color: #000; font-family: "Oswald", sans-serif; text-transform: uppercase; font-weight: 700; padding: 8px 18px; white-space: nowrap; z-index: 1; }
 .ticker__window { overflow: hidden; flex: 1; display: flex; align-items: center; }
 .ticker__track { display: inline-flex; white-space: nowrap; animation: run 70s linear infinite; }
-.ticker__track:hover { animation-play-state: paused; }
+/* пауза при наведении — только там, где есть мышь; на телефоне «hover» залипает после нажатия */
+@media (hover: hover) and (pointer: fine) { .ticker__track:hover { animation-play-state: paused; } }
 .ticker__track a { padding: 0 28px; font-size: 15px; display: inline-flex; align-items: center; line-height: 1; }
 .ticker__track a::before { content: ""; width: 8px; height: 8px; flex: none; background: var(--yellow); margin-right: 12px; }
 @keyframes run { to { transform: translateX(-50%); } }
